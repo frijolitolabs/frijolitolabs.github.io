@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tirada: Bunco Night &amp; Dice Games — Support and Privacy</title>
+<style>
+  :root { color-scheme: light dark; --brand: #13525f; --ink: #1a295c; --muted: #5a6280; --bg: #fffaeb; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #eef0f8; --muted: #a9b0c8; --bg: #12162a; --brand: #ff7a59; } }
+  body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: #13525f; color: #fff; padding: 40px 20px; }
+  header h1 { margin: 0; font-size: 36px; }
+  header p { margin: 6px 0 0; opacity: .95; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 20px 64px; }
+  h2 { margin-top: 40px; }
+  dt { font-weight: 600; margin-top: 16px; }
+  dd { margin: 4px 0 0; color: var(--muted); }
+  a { color: var(--brand); }
+  .es { border-top: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); margin-top: 48px; padding-top: 8px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 48px; }
+  pre { background: color-mix(in srgb, var(--muted) 12%, transparent); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tirada: Bunco Night &amp; Dice Games</h1>
+  <p>Run your group's Bunco Night from one phone, plus three dice games for the table. No ads. · <a href="#es" style="color:#fff">Español</a></p>
+</header>
+<main>
+  <h2 id="support">Support</h2>
+  <p>Questions, a bug, or a house rule you'd like? Email
+    <a href="mailto:frijolitolabs@gmail.com">frijolitolabs@gmail.com</a>, or use Settings → Send feedback in the app.
+    Replies usually come within two days.</p>
+  <dl>
+    <dt>How does Bunco Night work in the app?</dt>
+    <dd>Everyone plays with real dice; one phone runs the night. Check in who came (empty seats become ghosts), and the
+      app seats everyone at random and shows a card of where to sit. The head table keeps score on the phone and the
+      bell rings at 21 (or on a round timer). Then enter every table's winner, Buncos and minis on one screen, and the
+      app moves the winners and shows the next seating. At the end it reveals the prizes and splits the pot.</dd>
+    <dt>A table tied. Who moves?</dt>
+    <dd>Your house rule decides: a roll-off, the host's pick, or both teams count the win. For a roll-off you can roll
+      real dice and tap who won, or tap "Roll for us": the app rolls both teams' dice on screen, rolls again on a tie,
+      and shows the winner before the next seating.</dd>
+    <dt>What are the other games?</dt>
+    <dd>Bunco at a table of four, Pass It! (chips around the table, counted for you, or just the special dice for your
+      own chips), Ship, Captain &amp; Crew, and Shut the Box. Play the computer or pass the phone. Each game has
+      How to play.</dd>
+    <dt>What's free and what does the purchase add?</dt>
+    <dd>All four games with every house rule, up to 4 seats, and Bunco Night complete for any size: as many nights and
+      quick nights as you like, with one saved group. Tirada Pro, a one-time purchase, adds seasons (standings across
+      nights, dues and the hosting rotation), more groups, 5 to 10 seats in the phone games, the Learn Bunco practice
+      night, the Shut the Box coach, table themes and CSV export. No subscription, no ads.</dd>
+    <dt>I bought Pro on another device.</dt>
+    <dd>Settings → Restore purchase. Family Sharing works.</dd>
+    <dt>The app closed in the middle of a night.</dt>
+    <dd>Open it again: the night, the scorepad included, is saved after every tap and picks up where it was.</dd>
+  </dl>
+
+  <h2 id="verify">How to check the dice</h2>
+  <p>Every game, and every Bunco Night, starts from a random 32-byte seed. Before the first roll (or the first seating)
+    the app shows the start of its fingerprint, the SHA-256 of the seed; tap it to see it whole. Anyone may then type a
+    word, which is mixed in, so the app couldn't have picked the seed in advance either. At the end, the receipt shows
+    the seed, the word and every roll. Tap Copy, then:</p>
+  <ol>
+    <li>Check that SHA-256 of the seed equals the fingerprint you saw at the start.</li>
+    <li>The key is the seed, or SHA-256(seed, the letters "word", your word) if someone typed one.</li>
+    <li>Die <em>n</em> (counting from 0, in the order rolled) is the first 8 bytes of SHA-256(key, the letters "die",
+      <em>n</em> as 4 big-endian bytes), read as a number, mod 6, plus 1.</li>
+    <li>Bunco Night: the first seating shuffles the seats (Fisher–Yates with the label "seat"), and the app's roll-offs
+      use the label "tie", two dice per try, team A's first. The receipt fills in the program for you.</li>
+  </ol>
+  <pre><code>import hashlib
+seed = bytes.fromhex("PASTE THE SEED HERE")
+word = ""              # the word, if someone typed one
+count = 10             # how many dice the game used
+print(hashlib.sha256(seed).hexdigest())  # must match the fingerprint
+key = hashlib.sha256(seed + b"word" + word.strip().encode()).digest() if word.strip() else seed
+for n in range(count):
+    print(int.from_bytes(hashlib.sha256(key + b"die" + n.to_bytes(4, "big")).digest()[:8], "big") % 6 + 1)</code></pre>
+
+  <h2 id="privacy">Privacy policy</h2>
+  <p><strong>Tirada collects no data.</strong> There is no account, no analytics, no advertising, and no third-party
+    SDK.</p>
+  <ul>
+    <li>Names, your groups, past nights, dues, your settings and the game in progress are stored only on your device.</li>
+    <li>The purchase is handled entirely by Apple's App Store. Tirada receives only confirmation that the purchase
+      exists; it never sees payment details.</li>
+    <li>Tirada makes no network requests of its own.</li>
+    <li>A share card, a receipt or a CSV export leaves the app only when you share it yourself.</li>
+    <li>If you email support, your message is used only to answer you.</li>
+  </ul>
+  <p>Changes to this policy will be posted on this page with the date below.</p>
+
+  <section class="es" id="es" lang="es">
+    <h2>Soporte</h2>
+    <p>¿Preguntas, un error o una regla de la casa que te gustaría? Escribe a
+      <a href="mailto:frijolitolabs@gmail.com">frijolitolabs@gmail.com</a> o usa Ajustes → Enviar comentarios en la app.</p>
+    <dl>
+      <dt>¿Cómo funciona la Noche de Bunco en la app?</dt>
+      <dd>Todos juegan con dados de verdad; un teléfono lleva la noche. Registra quién llegó (los lugares vacíos son
+        fantasmas), la app sienta a todos al azar y muestra dónde sentarse. La mesa principal lleva los puntos en el
+        teléfono y la campana suena al llegar a 21 (o con un reloj por ronda). Luego se anotan los ganadores, Buncos y
+        minis de cada mesa en una pantalla, y la app muestra los nuevos lugares. Al final revela los premios y reparte
+        el bote.</dd>
+      <dt>Una mesa empató. ¿Quién se mueve?</dt>
+      <dd>Lo decide su regla de la casa: un desempate con dados, lo elige quien organiza, o ganan los dos equipos. Para
+        el desempate pueden tirar dados de verdad y tocar quién ganó, o tocar «Tira por nosotros»: la app tira los
+        dados de los dos equipos en la pantalla, vuelve a tirar si empatan y muestra quién ganó antes de los nuevos
+        lugares.</dd>
+      <dt>¿Qué es gratis?</dt>
+      <dd>Los cuatro juegos con todas las reglas de la casa, hasta 4 lugares, y la Noche de Bunco completa para
+        cualquier tamaño: todas las noches que quieran, con un grupo guardado. Tirada Pro, un solo pago, agrega
+        temporadas, más grupos, de 5 a 10 lugares, la noche de práctica, el entrenador de Cierra la Caja, temas de mesa
+        y exportar a CSV. Sin suscripción, sin anuncios.</dd>
+    </dl>
+    <h2 id="verificar">Cómo verificar los dados</h2>
+    <p>Cada juego y cada Noche de Bunco empieza con una semilla aleatoria de 32 bytes. Antes del primer tiro (o de los
+      primeros lugares) la app muestra el inicio de su huella, el SHA-256 de la semilla. Cualquiera puede escribir una
+      palabra que se mezcla con la semilla. Al final, el comprobante muestra la semilla, la palabra y cada tiro. Toca
+      Copiar y luego: revisa que el SHA-256 de la semilla sea la huella; la llave es la semilla, o SHA-256(semilla,
+      "word", tu palabra) si alguien escribió una; el dado <em>n</em> (desde 0) son los primeros 8 bytes de
+      SHA-256(llave, "die", <em>n</em> en 4 bytes big-endian) como número, mod 6, más 1. El programa de arriba (Python)
+      lo hace por ti; el comprobante de la noche agrega los lugares ("seat") y los desempates ("tie").</p>
+
+    <h2 id="privacidad">Aviso de privacidad</h2>
+    <p><strong>Tirada no recopila ningún dato.</strong> No hay cuenta, analítica, publicidad ni SDK de terceros.
+      Los nombres, tus grupos, las noches pasadas, las cuotas, tus ajustes y el juego en curso se guardan solo en tu
+      dispositivo. La compra la maneja Apple; la app no hace conexiones a internet propias. Una tarjeta, un comprobante
+      o un CSV solo sale de la app cuando tú lo compartes.</p>
+  </section>
+
+  <footer>Last updated 26 November 2026 · Actualizado el 26 de noviembre de 2026.</footer>
+</main>
+</body>
+</html>
