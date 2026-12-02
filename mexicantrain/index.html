@@ -64,9 +64,15 @@
     <li>Start from the double-twelve set in order 0-0, 0-1, … 0-12, 1-1, … 12-12 and shuffle it (Fisher–Yates): for
       <em>i</em> from 90 down to 1, take the first 8 bytes of SHA-256(seed followed by <em>i</em> as 4 big-endian bytes) as a
       number <em>r</em>, and swap tiles <em>i</em> and <em>r</em> mod (<em>i</em> + 1).</li>
-    <li>Remove the round's engine double. Each player in seat order gets the next 15 tiles (12 with 5–6 players, 10 with
-      7–8); the rest is the boneyard, drawn from the front.</li>
+    <li><strong>Version 1.4 and later:</strong> each player in seat order gets the next 15 tiles (12 with 5–6 players, 10
+      with 7–8); the rest is the boneyard, drawn from the front. Whoever was dealt the round's double puts it in the
+      middle and starts (one tile short). If nobody has it, the players draw one tile each from the front of the
+      boneyard in turn, starting with player ((round − 1) mod players) + 1, until it turns up; whoever draws it starts
+      and the others keep what they drew.</li>
+    <li><strong>Version 1.3 and earlier:</strong> remove the round's double from the shuffled set first, then deal the
+      same way; the starting player rotates each round.</li>
   </ol>
+  <p>This script checks a 1.4 round:</p>
   <pre><code>import hashlib
 seed = bytes.fromhex("PASTE THE SEED HERE")
 print(hashlib.sha256(seed).hexdigest())  # must match the fingerprint
@@ -75,13 +81,29 @@ for i in range(len(tiles) - 1, 0, -1):
     h = hashlib.sha256(seed + i.to_bytes(4, "big")).digest()
     j = int.from_bytes(h[:8], "big") % (i + 1)
     tiles[i], tiles[j] = tiles[j], tiles[i]
-engine = 12   # this round's engine double (12, 11, ... 0)
+round_number = 1   # 1, 2, ... 13
+engine = 13 - round_number   # this round's double (12, 11, ... 0)
 players = 4
-n = 15 if players <= 4 else 12 if players <= 6 else 10
-deck = [t for t in tiles if t != (engine, engine)]
+n = 15 if players &lt;= 4 else 12 if players &lt;= 6 else 10
+hub = (engine, engine)
+hands = [tiles[s * n:(s + 1) * n] for s in range(players)]
+boneyard = tiles[players * n:]
+starter = next((s for s in range(players) if hub in hands[s]), None)
+if starter is not None:
+    hands[starter].remove(hub)          # dealt the double: starts one tile short
+else:
+    seat = (round_number - 1) % players  # nobody has it: draw in turn until it turns up
+    while True:
+        t = boneyard.pop(0)
+        if t == hub:
+            starter = seat
+            break
+        hands[seat].append(t)
+        seat = (seat + 1) % players
 for s in range(players):
-    print("Player", s + 1, sorted(deck[s * n:(s + 1) * n]))
-print("Boneyard, drawn from the front:", deck[players * n:])</code></pre>
+    print("Player", s + 1, sorted(hands[s]))
+print("Starts: player", starter + 1)
+print("Boneyard, drawn from the front:", boneyard)</code></pre>
 
   <h2 id="privacy">Privacy policy</h2>
   <p><strong>Mexican Train collects no data.</strong> There is no account, no analytics, no advertising, and no
@@ -118,9 +140,13 @@ print("Boneyard, drawn from the front:", deck[players * n:])</code></pre>
       semilla y la huella completas. Toca Copiar y luego: revisa que el SHA-256 de la semilla sea la huella; baraja el
       juego doble doce en orden 0-0, 0-1, … 12-12 con Fisher–Yates (para <em>i</em> de 90 a 1, los primeros 8 bytes de
       SHA-256(semilla seguida de <em>i</em> en 4 bytes big-endian) como número <em>r</em>; intercambia <em>i</em> y
-      <em>r</em> mod (<em>i</em> + 1)); quita la mula de salida y reparte en orden de asientos 15 fichas (12 con 5–6
-      jugadores, 10 con 7–8). El resto es el pozo, que se toma desde el principio. El programa de arriba (Python) lo hace
-      por ti.</p>
+      <em>r</em> mod (<em>i</em> + 1)).</p>
+    <p><strong>Versión 1.4 o posterior:</strong> reparte en orden de asientos 15 fichas (12 con 5–6 jugadores, 10 con
+      7–8); el resto es el pozo, que se toma desde el principio. A quien le tocó la mula de la ronda la pone en el centro
+      y empieza (con una ficha menos). Si nadie la tiene, cada quien toma una ficha del pozo por turnos, empezando por
+      el jugador ((ronda − 1) mod jugadores) + 1, hasta que salga; quien la saca empieza y los demás se quedan con lo
+      que tomaron. <strong>Versión 1.3 o anterior:</strong> primero se quita la mula de la ronda y luego se reparte igual;
+      quien empieza rota cada ronda. El programa de arriba (Python) verifica una ronda de la 1.4.</p>
 
     <h2 id="privacidad">Aviso de privacidad</h2>
     <p><strong>Mexican Train no recopila ningún dato.</strong> No hay cuenta, analítica, publicidad ni SDK de terceros.
@@ -128,7 +154,7 @@ print("Boneyard, drawn from the front:", deck[players * n:])</code></pre>
       app no hace conexiones a internet propias.</p>
   </section>
 
-  <footer>Last updated 24 November 2026 · Actualizado el 24 de noviembre de 2026.</footer>
+  <footer>Last updated 2 December 2026 · Actualizado el 2 de diciembre de 2026.</footer>
 </main>
 </body>
 </html>
