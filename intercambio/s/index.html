@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VXbnxRUmO22pMdE/MyLuzxPScbhzFWCCQkdcIngUBIw='; style-src 'sha256-rNHEjfJfGwby0WNXZjCP0evCjubhjxxDNJL4Y0PqDc0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="google" content="notranslate">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" content="#a3172a">
+<link rel="icon" href="data:,">
+<!-- Message apps show this title under the link, and some run the page to make their preview. Nothing from the link ever
+     goes into the title, and the name isn't in the page at all until someone taps the gift. -->
+<title>Secret Santa · Amigo secreto</title>
+<meta property="og:title" content="Secret Santa · Amigo secreto">
+<meta property="og:description" content="Tap to unwrap · Toca para abrir">
+<style>
+:root { color-scheme: light; --red: #a3172a; --deep: #7d0f1e; --green: #0f5c37; --gold: #f3c95b; --cream: #fff8ec; --ink: #2a1a14; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* On an iPhone this follows the reader's own text size; everywhere else it is the browser's. */
+body { margin: 0; font: 1.125rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--red); color: #fff; }
+@supports (font: -apple-system-body) { html { font: -apple-system-body; } body { font-size: 1.1rem; } }
+body.open { background: var(--green); }
+[hidden] { display: none !important; }
+.page { min-height: 100vh; min-height: 100dvh; max-width: 34rem; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left)); }
+header { display: flex; justify-content: flex-end; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 1rem 0; }
+main > section { width: 100%; display: flex; flex-direction: column; align-items: center; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 .5rem; overflow-wrap: anywhere; outline: none; }
+p { margin: .5rem 0; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: .75rem; }
+.small { background: none; border: 2px solid #fff; border-radius: 999px; min-height: 2.75rem; padding: .4rem 1.1rem; font-weight: 600; }
+.gift { background: none; border: 0; padding: 1rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; border-radius: 1rem; max-width: 100%; }
+.gift svg { width: min(62vw, 15rem); height: auto; overflow: visible; display: block; }
+.gift .cue { background: #fff; color: var(--red); font-weight: 800; font-size: 1.25rem; border-radius: 999px; padding: .7rem 1.6rem; }
+.lid, .box { transform-box: fill-box; transform-origin: 50% 100%; }
+.name { font-size: clamp(2rem, 13vw, 4rem); font-size: clamp(2.2rem, 12vw, 4.5rem); line-height: 1.1; font-weight: 900; margin: .25rem 0 1rem; overflow-wrap: anywhere; outline: none; }
+.lead { font-size: 1.35rem; font-weight: 600; margin: 0; }
+.card { width: 100%; background: var(--cream); color: var(--ink); border-radius: 1.1rem; padding: .25rem 1.25rem; margin: 0 0 1.25rem; text-align: start; }
+.card div { padding: .8rem 0; }
+.card div + div { border-top: 1px solid #d9c6a5; }
+.card dt { font-size: 1rem; font-weight: 700; color: #6b3a12; }
+.card dd { margin: .15rem 0 0; font-size: 1.2rem; font-weight: 600; overflow-wrap: anywhere; }
+.card ul { margin: 0; padding-inline-start: 1.2rem; }
+.card li { margin: .2rem 0; }
+footer { text-align: center; font-size: 1rem; padding-top: 1rem; }
+footer a { color: #fff; font-weight: 600; display: inline-block; padding: .6rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .gift.idle svg { animation: wiggle 3.2s ease-in-out 4; transform-origin: 50% 100%; }
+  .gift.opening .lid { animation: lid .7s cubic-bezier(.3, 0, .3, 1) forwards; }
+  .gift.opening .box { animation: box .7s ease-in forwards; }
+  .gift.opening .cue { animation: gone .2s forwards; }
+  .reveal { animation: pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+}
+@keyframes wiggle { 0%, 86%, 100% { transform: rotate(0) } 89% { transform: rotate(-3deg) } 93% { transform: rotate(3deg) } 97% { transform: rotate(-2deg) } }
+@keyframes lid { 25% { transform: translateY(4px) } 100% { transform: translate(34px, -190px) rotate(38deg); opacity: 0 } }
+@keyframes box { 0%, 45% { transform: scale(1) } 70% { transform: scale(1.06, .94) } 100% { transform: scale(1.15); opacity: 0 } }
+@keyframes gone { to { opacity: 0 } }
+@keyframes pop { from { transform: scale(.7); opacity: 0 } to { transform: none; opacity: 1 } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header><button type="button" class="small" id="lang" hidden></button></header>
+  <main>
+    <section id="wrapped" hidden>
+      <h1 id="for"></h1>
+      <p id="alone"></p>
+      <button type="button" class="gift idle" id="gift">
+        <svg viewBox="0 0 240 230" aria-hidden="true" focusable="false">
+          <g class="box">
+            <rect x="28" y="92" width="184" height="130" rx="10" fill="#1b7a4b"/>
+            <rect x="28" y="92" width="184" height="16" fill="#0f5c37"/>
+            <rect x="104" y="92" width="32" height="130" fill="#f3c95b"/>
+          </g>
+          <g class="lid">
+            <path d="M120 52C96 6 46 8 52 36c4 20 44 20 68 16z" fill="#f3c95b"/>
+            <path d="M120 52c24-46 74-44 68-16-4 20-44 20-68 16z" fill="#f3c95b"/>
+            <path d="M114 49C98 24 70 20 70 33c0 11 26 15 44 16zM126 49c16-25 44-29 44-16 0 11-26 15-44 16z" fill="#c9972b"/>
+            <rect x="16" y="54" width="208" height="42" rx="9" fill="#22915a"/>
+            <rect x="104" y="54" width="32" height="42" fill="#ffdf85"/>
+            <circle cx="120" cy="52" r="12" fill="#ffdf85"/>
+          </g>
+        </svg>
+        <span class="cue" id="cue"></span>
+      </button>
+    </section>
+    <section id="opened" class="reveal" hidden>
+      <p class="lead" id="lead"></p>
+      <h1 class="name" id="name" tabindex="-1" dir="auto"></h1>
+      <dl class="card" id="card"></dl>
+      <button type="button" class="small" id="wrap"></button>
+      <p id="honest"></p>
+    </section>
+    <section id="problem" hidden>
+      <h1 id="problemTitle" tabindex="-1"></h1>
+      <p id="problemText"></p>
+    </section>
+    <noscript><h1>Secret Santa · Amigo secreto</h1><p>Turn on JavaScript to unwrap your gift.</p><p lang="es">Activa JavaScript para abrir tu regalo.</p></noscript>
+  </main>
+  <footer><a id="store" rel="noopener noreferrer" href="https://apps.apple.com/app/id6838417939">Intercambio · App Store</a></footer>
+</div>
+<script>
+"use strict";
+// DECODER-START (web/test/check.mjs and SwapCore's SecretLinkTests run exactly this block; plain ECMAScript, no browser APIs)
+// The format is described in ios/SwapCore/Sources/SwapCore/SecretLink.swift. It is NOT encryption: the key is in the link,
+// so anyone with the link can open it. The scrambling only keeps names from being readable at a glance.
+function decodeSecret(payload) {
+  var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  var broken = { ok: false, why: "broken" };
+  if (!payload) return { ok: false, why: "empty" };
+  var raw = [], bits = 0, held = 0, n = 0;
+  for (; n < payload.length; n++) {                    // stops at the first other character (glued-on punctuation)
+    var v = ALPHABET.indexOf(payload.charAt(n));
+    if (v < 0) break;
+    held = ((held << 6) | v) & 0xFFFF;
+    bits += 6;
+    if (bits >= 8) { bits -= 8; raw.push((held >> bits) & 0xFF); }
+  }
+  if (n % 4 === 1 || raw.length === 0) return broken;
+  if (raw[0] > 1 && raw[0] < 16) return { ok: false, why: "newer" };
+  if (raw[0] !== 1 || raw.length < 12) return broken;
+
+  var x = (((1 << 24) | (raw[1] << 16) | (raw[2] << 8) | raw[3]) ^ 0x9E3779B9) >>> 0;
+  function next() {
+    x = (x ^ (x << 13)) >>> 0;
+    x = (x ^ (x >>> 17)) >>> 0;
+    x = (x ^ (x << 5)) >>> 0;
+    return x & 0xFF;
+  }
+  for (var s = 0; s < 8; s++) next();
+  var body = [];
+  for (var i = 4; i < raw.length; i++) body.push(raw[i] ^ next());
+
+  var crc = 0xFFFF;
+  for (var j = 2; j < body.length; j++) {
+    crc ^= body[j] << 8;
+    for (var b = 0; b < 8; b++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xFFFF;
+  }
+  if (crc !== ((body[0] << 8) | body[1])) return broken;
+
+  var at = 2;
+  function text() {
+    var length = body[at++], end = at + length, hex = "";
+    if (length === undefined || end > body.length) throw new Error("short");
+    for (; at < end; at++) hex += "%" + (body[at] < 16 ? "0" : "") + body[at].toString(16);
+    return decodeURIComponent(hex);                    // throws on anything that isn't valid UTF-8
+  }
+  try {
+    var lang = body[at++];
+    if (lang !== 0 && lang !== 1) return broken;
+    var pick = { ok: true, lang: lang === 1 ? "es" : "en", recipient: text(), givesTo: text(), price: text(), note: text(), wishes: [] };
+    var count = body[at++];
+    if (!pick.givesTo || count === undefined || count > 3) return broken;
+    for (var w = 0; w < count; w++) pick.wishes.push(text());
+    for (; at < body.length; at++) if (body[at] !== 0) return broken;
+    return pick;
+  } catch (e) {
+    return broken;
+  }
+}
+// DECODER-END
+
+(function () {
+  var WORDS = {
+    en: {
+      other: "Español", otherLang: "es",
+      hello: function (n) { return n ? n + ", your Secret Santa pick is inside" : "Your Secret Santa pick is inside"; },
+      alone: "Make sure nobody else can see your screen.",
+      tap: "Tap to unwrap",
+      lead: function (n) { return n ? n + ", you give a gift to" : "You give a gift to"; },
+      price: "Price limit", note: "Date and place", wishes: "Wish list",
+      wrap: "Wrap it again",
+      honest: "Keep this link to yourself: anyone who has it can open it.",
+      store: "Made with Intercambio, on the App Store",
+      empty: ["Nothing to unwrap here", "Open the whole link from the message you were sent."],
+      broken: ["This link didn't come through whole", "Part of it is missing or changed. Ask whoever organized the draw to send it to you again."],
+      newer: ["This link is from a newer version", "Reload this page. If it still doesn't open, ask whoever organized the draw to show you on their phone."]
+    },
+    es: {
+      other: "English", otherLang: "en",
+      hello: function (n) { return n ? n + ", aquí está tu amigo secreto" : "Aquí está tu amigo secreto"; },
+      alone: "Que nadie más vea tu pantalla.",
+      tap: "Toca para abrir",
+      lead: function (n) { return n ? n + ", tú le das un regalo a" : "Le das un regalo a"; },
+      price: "Precio máximo", note: "Fecha y lugar", wishes: "Lista de deseos",
+      wrap: "Envolver otra vez",
+      honest: "No compartas este enlace: quien lo tenga puede abrirlo.",
+      store: "Hecho con Intercambio, en el App Store",
+      empty: ["Aquí no hay nada que abrir", "Abre el enlace completo desde el mensaje que te mandaron."],
+      broken: ["Este enlace no llegó completo", "Le falta una parte o cambió. Pide a quien organizó el sorteo que te lo mande otra vez."],
+      newer: ["Este enlace es de una versión más nueva", "Vuelve a cargar esta página. Si sigue sin abrir, pide a quien organizó el sorteo que te lo muestre en su celular."]
+    }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var pick, lang, stage, timer;                        // stage: "wrapped", "opening", "opened" or "problem"
+
+  // Everything from the link goes in through textContent: it is only ever text, never HTML or a link.
+  function say(id, text) { $(id).textContent = text; }
+
+  function row(label, value) {
+    var box = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = label;
+    if (typeof value === "string") {
+      dd.textContent = value;
+      dd.dir = "auto";
+    } else {
+      var ul = document.createElement("ul");
+      value.forEach(function (v) { var li = document.createElement("li"); li.textContent = v; li.dir = "auto"; ul.appendChild(li); });
+      dd.appendChild(ul);
+    }
+    box.appendChild(dt);
+    box.appendChild(dd);
+    $("card").appendChild(box);
+  }
+
+  function draw() {
+    var w = WORDS[lang], open = stage === "opened";
+    document.documentElement.lang = lang;
+    document.body.className = open ? "open" : "";
+    say("lang", w.other);
+    $("lang").lang = w.otherLang;
+    $("lang").hidden = false;
+    say("store", w.store);
+    $("wrapped").hidden = stage !== "wrapped" && stage !== "opening";
+    $("opened").hidden = !open;
+    $("problem").hidden = stage !== "problem";
+    $("gift").className = "gift " + (stage === "opening" ? "opening" : "idle");
+    $("card").textContent = "";
+    say("name", "");
+    if (stage === "problem") {
+      say("problemTitle", w[pick.why][0]);
+      say("problemText", w[pick.why][1]);
+      return;
+    }
+    say("for", w.hello(pick.recipient));
+    say("alone", w.alone);
+    say("cue", w.tap);
+    if (!open) return;                                 // the name isn't in the page until the gift is open
+    say("lead", w.lead(pick.recipient));
+    say("name", pick.givesTo);
+    if (pick.price) row(w.price, pick.price);
+    if (pick.note) row(w.note, pick.note);
+    if (pick.wishes.length) row(w.wishes, pick.wishes);
+    $("card").hidden = !$("card").firstChild;
+    say("wrap", w.wrap);
+    say("honest", w.honest);
+  }
+
+  function load() {
+    clearTimeout(timer);
+    pick = decodeSecret(location.hash.slice(1));
+    lang = pick.ok ? pick.lang : /^es/i.test(navigator.language || "") ? "es" : "en";
+    stage = pick.ok ? "wrapped" : "problem";
+    draw();
+  }
+
+  $("gift").addEventListener("click", function () {
+    if (stage !== "wrapped") return;
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stage = "opening";
+    if (!still) draw();
+    timer = setTimeout(function () {
+      stage = "opened";
+      draw();
+      scrollTo(0, 0);
+      $("name").focus({ preventScroll: true });        // screen readers read the name
+    }, still ? 0 : 700);
+  });
+  $("wrap").addEventListener("click", function () { stage = "wrapped"; draw(); $("gift").focus(); });
+  $("lang").addEventListener("click", function () { lang = WORDS[lang].otherLang; draw(); });
+  addEventListener("hashchange", load);
+  load();
+})();
+</script>
+</body>
+</html>
